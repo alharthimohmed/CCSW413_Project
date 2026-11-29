@@ -25,7 +25,7 @@ public class Teacher implements Employee {
      * @param salary Salary of the teacher.
      */
     public Teacher(int id, String name, int salary) {
-        this(id, name, salary, 0);   // الكونستركتر القديم خليته عشان TeacherCreator ما ينكسر، والخبرة تبدأ من صفر
+        this(id, name, salary, 0);
     }
 
     public Teacher(int id, String name, int salary, int experienceYears) {
@@ -100,13 +100,13 @@ public class Teacher implements Employee {
         return "Teacher";
     }
 
-    // المعلم "ورقة" (Leaf) في الشجرة، فمجموعه هو راتبه فقط
+
     @Override
     public int getTotalSalary() {
         return getSalary();
     }
 
-    // يدفع لنفسه راتبه
+
     @Override
     public void paySalary() {
         receiveSalary(getSalary());

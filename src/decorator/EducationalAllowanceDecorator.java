@@ -2,10 +2,10 @@ package decorator;
 
 import model.Employee;
 
-// طبقة البدل التربوي: تزيد الراتب فقط (ما تغير الخبرة)
+
 public class EducationalAllowanceDecorator extends EmployeeDecorator {
 
-    private static final int ALLOWANCE = 200;        // رقم مبدئي، غيره حسب البدل عندك
+    private static final int ALLOWANCE = 200;
 
     public EducationalAllowanceDecorator(Employee employee) {
         super(employee);

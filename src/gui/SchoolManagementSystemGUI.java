@@ -1,5 +1,6 @@
 package gui;
 
+import decorator.CustomAllowanceDecorator;
 import decorator.EducationalAllowanceDecorator;
 import decorator.MasterDegreeDecorator;
 import decorator.RoleDecorator;
@@ -12,9 +13,11 @@ import model.Manager;
 import model.School;
 import model.Student;
 import observer.NegativeBalanceAlert;
+import observer.PositiveBalanceAlert;
 import singlton.FinanceManager;
 
 import javax.swing.*;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
@@ -30,7 +33,9 @@ public class SchoolManagementSystemGUI {
     private School school;
     private JTextArea outputArea;
     private JComboBox<Student> studentComboBox;
-    private JComboBox<Employee> teacherComboBox;
+    // ★ تعديل: كانت قائمة وحدة (teacherComboBox) للدفع وللإضافة للفريق، الحين فصلناها لقائمتين:
+    private JComboBox<Employee> payEmployeeComboBox;  // للدفع فقط
+    private JComboBox<Employee> memberComboBox;       // للفريق فقط: الموظف اللي ينضاف لفريق المدير
     private JComboBox<Manager> managerComboBox;
 
     public SchoolManagementSystemGUI() {
@@ -44,7 +49,7 @@ public class SchoolManagementSystemGUI {
     private void initUI() {
         // Create the main frame
         JFrame frame = new JFrame("School Management System");
-        frame.setSize(600, 560);
+        frame.setSize(600, 640);   // ★ تعديل: كانت 600, 560 (زادت الصفوف)
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         // Create the main panel and set layout
@@ -116,93 +121,126 @@ public class SchoolManagementSystemGUI {
         roleField.setBounds(330, 70, 150, 25);
         panel.add(roleField);
 
+        // ★ جديد: الديكوريتر الخاص — المستخدم يكتب اسم البدل ومبلغه
+        JLabel customAllowanceLabel = new JLabel("Custom allowance:");
+        customAllowanceLabel.setBounds(10, 100, 120, 25);
+        panel.add(customAllowanceLabel);
+
+        JTextField customAllowanceNameField = new JTextField(20);
+        customAllowanceNameField.setBounds(130, 100, 130, 25);
+        customAllowanceNameField.setToolTipText("Allowance name (e.g. Housing)");
+        panel.add(customAllowanceNameField);
+
+        JTextField customAllowanceAmountField = new JTextField(20);
+        customAllowanceAmountField.setBounds(270, 100, 50, 25);
+        customAllowanceAmountField.setToolTipText("Allowance amount");
+        panel.add(customAllowanceAmountField);
+
+        // ★ تعديل: نزلنا صف المدير (كان y=100)
         JLabel managerLabel = new JLabel("Add Manager:");
-        managerLabel.setBounds(10, 100, 90, 25);
+        managerLabel.setBounds(10, 130, 90, 25);
         panel.add(managerLabel);
 
         JTextField managerNameField = new JTextField(20);
-        managerNameField.setBounds(100, 100, 160, 25);
+        managerNameField.setBounds(100, 130, 160, 25);
         panel.add(managerNameField);
 
         JTextField managerSalaryField = new JTextField(20);
-        managerSalaryField.setBounds(270, 100, 50, 25);
+        managerSalaryField.setBounds(270, 130, 50, 25);
         panel.add(managerSalaryField);
 
         JButton addManagerButton = new JButton("Add Manager");
-        addManagerButton.setBounds(330, 100, 150, 25);
+        addManagerButton.setBounds(330, 130, 150, 25);
         panel.add(addManagerButton);
 
-        // Add select student label
+        // Add select student label  (★ تعديل: نزلنا الصف، كان y=130)
         JLabel selectStudentLabel = new JLabel("Select Student:");
-        selectStudentLabel.setBounds(10, 130, 100, 25);
+        selectStudentLabel.setBounds(10, 160, 100, 25);
         panel.add(selectStudentLabel);
 
         // Add student combo box
         studentComboBox = new JComboBox<>();
-        studentComboBox.setBounds(120, 130, 160, 25);
+        studentComboBox.setBounds(120, 160, 160, 25);
         panel.add(studentComboBox);
 
         // Add pay fees button
         JButton payFeesButton = new JButton("Pay Fees");
-        payFeesButton.setBounds(290, 130, 100, 25);
+        payFeesButton.setBounds(290, 160, 100, 25);
         panel.add(payFeesButton);
 
 
 
 
 
+
         JLabel balanceLabel = new JLabel("Balance: $" + FinanceManager.getInstance().getBalance());
-        balanceLabel.setBounds(400, 130, 180, 25);
+        balanceLabel.setBounds(400, 160, 180, 25);
         panel.add(balanceLabel);
 
         FinanceManager.getInstance().attach((earned, spent, balance) -> {
             balanceLabel.setText("Balance: $" + balance);
             balanceLabel.setForeground(balance < 0 ? java.awt.Color.RED : java.awt.Color.BLACK);
+            balanceLabel.setForeground(balance >= 10000 ? Color.GREEN : java.awt.Color.BLACK);
         });
         FinanceManager.getInstance().attach(
                 new NegativeBalanceAlert(message ->
                         JOptionPane.showMessageDialog(panel, message, "Low Balance", JOptionPane.WARNING_MESSAGE)));
+        FinanceManager.getInstance().attach(
+        new PositiveBalanceAlert(message ->
+                JOptionPane.showMessageDialog(panel, message, "High Balance", JOptionPane.WARNING_MESSAGE)));
 
 
 
 
-        // Add select teacher label
-        JLabel selectTeacherLabel = new JLabel("Select Employee:");
-        selectTeacherLabel.setBounds(10, 160, 110, 25);
+
+        // ★ تعديل: صف دفع الراتب — قائمته مستقلة عن قائمة الفريق
+        JLabel selectTeacherLabel = new JLabel("Pay employee:");
+        selectTeacherLabel.setBounds(10, 190, 110, 25);
         panel.add(selectTeacherLabel);
 
-        // Add teacher combo box
-        teacherComboBox = new JComboBox<>();
-        teacherComboBox.setBounds(120, 160, 160, 25);
-        panel.add(teacherComboBox);
+        payEmployeeComboBox = new JComboBox<>();
+        payEmployeeComboBox.setRenderer(employeeRenderer());   // يعرض: #رقم الاسم (الدور)
+        payEmployeeComboBox.setBounds(120, 190, 220, 25);
+        panel.add(payEmployeeComboBox);
 
-        // Add pay salary button
         JButton paySalaryButton = new JButton("Pay Salary");
-        paySalaryButton.setBounds(290, 160, 100, 25);
+        paySalaryButton.setBounds(350, 190, 100, 25);
         panel.add(paySalaryButton);
 
-        // ★ جديد: صف المدير والفريق (Composite)
-        JLabel selectManagerLabel = new JLabel("Select Manager:");
-        selectManagerLabel.setBounds(10, 190, 110, 25);
+        // ★ تعديل: الفريق صار صفين واضحين (Composite)
+        // الصف الأول: اختيار المدير + زر عرض فريقه
+        JLabel selectManagerLabel = new JLabel("Manager:");
+        selectManagerLabel.setBounds(10, 220, 110, 25);
         panel.add(selectManagerLabel);
 
         managerComboBox = new JComboBox<>();
-        managerComboBox.setBounds(120, 190, 160, 25);
+        managerComboBox.setRenderer(employeeRenderer());
+        managerComboBox.setBounds(120, 220, 220, 25);
         panel.add(managerComboBox);
 
-        JButton addToTeamButton = new JButton("Add to Team");
-        addToTeamButton.setBounds(290, 190, 120, 25);
-        panel.add(addToTeamButton);
+        JButton showTeamButton = new JButton("Show Team");
+        showTeamButton.setBounds(350, 220, 120, 25);
+        panel.add(showTeamButton);
 
-        JButton teamTotalButton = new JButton("Team Total");
-        teamTotalButton.setBounds(420, 190, 120, 25);
-        panel.add(teamTotalButton);
+        // الصف الثاني: اختيار الموظف اللي ينضاف لفريق المدير اللي فوق
+        JLabel selectMemberLabel = new JLabel("Add member:");
+        selectMemberLabel.setBounds(10, 250, 110, 25);
+        panel.add(selectMemberLabel);
+
+        memberComboBox = new JComboBox<>();
+        memberComboBox.setRenderer(employeeRenderer());
+        memberComboBox.setBounds(120, 250, 220, 25);
+        panel.add(memberComboBox);
+
+        JButton addToTeamButton = new JButton("Add to Team");
+        addToTeamButton.setBounds(350, 250, 120, 25);
+        panel.add(addToTeamButton);
 
         outputArea = new JTextArea();
         outputArea.setEditable(false);
 
         JScrollPane scrollPane = new JScrollPane(outputArea);
-        scrollPane.setBounds(10, 230, 560, 250);
+        scrollPane.setBounds(10, 290, 560, 280);   // ★ تعديل: نزلنا منطقة الطباعة (كانت 10, 230, 560, 250)
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         panel.add(scrollPane);
@@ -236,13 +274,31 @@ public class SchoolManagementSystemGUI {
                 if (allowanceCheckBox.isSelected()) {
                     employee = new EducationalAllowanceDecorator(employee);
                 }
+
+                // ★ جديد: الديكوريتر الخاص — يتطبق لو المستخدم كتب اسم أو مبلغ
+                String customName = customAllowanceNameField.getText().trim();
+                String customAmountText = customAllowanceAmountField.getText().trim();
+                if (!customName.isEmpty() || !customAmountText.isEmpty()) {
+                    try {
+                        int customAmount = Integer.parseInt(customAmountText);
+                        employee = new CustomAllowanceDecorator(employee, customName, customAmount);
+                    } catch (NumberFormatException ex) {
+                        outputArea.append("Custom allowance amount must be a number\n");
+                        return;   // ما نضيف المعلم لين يصحح المدخلات
+                    } catch (IllegalArgumentException ex) {
+                        outputArea.append(ex.getMessage() + "\n");
+                        return;
+                    }
+                }
+
                 String role = roleField.getText().trim();
                 if (!role.isEmpty()) {
                     employee = new RoleDecorator(employee, role);
                 }
 
                 school.addEmployee(employee);
-                teacherComboBox.addItem(employee);
+                payEmployeeComboBox.addItem(employee);
+                memberComboBox.addItem(employee);
 
                 outputArea.append("Added teacher: " + name
                         + " (Salary: " + employee.getSalary()
@@ -261,7 +317,8 @@ public class SchoolManagementSystemGUI {
 
                 Manager manager = managerCreator.creatPerson(id, name, salary);
                 school.addEmployee(manager);
-                teacherComboBox.addItem(manager);
+                payEmployeeComboBox.addItem(manager);
+                memberComboBox.addItem(manager);
                 managerComboBox.addItem(manager);
                 outputArea.append("Added manager: " + name + " (Salary: " + salary + ")\n");
             }
@@ -271,7 +328,7 @@ public class SchoolManagementSystemGUI {
             @Override
             public void actionPerformed(ActionEvent e) {
                 Manager manager = (Manager) managerComboBox.getSelectedItem();
-                Employee employee = (Employee) teacherComboBox.getSelectedItem();
+                Employee employee = (Employee) memberComboBox.getSelectedItem();   // ★ تعديل: قائمة الفريق مو قائمة الدفع
 
                 if (manager == null || employee == null) {
                     outputArea.append("Select a manager and an employee first\n");
@@ -287,28 +344,22 @@ public class SchoolManagementSystemGUI {
             }
         });
 
-        teamTotalButton.addActionListener(new ActionListener() {
+        // ★ تعديل: كان Team Total، الحين Show Team — يطبع شجرة الفريق (مين تحت مين) ثم المجموع
+        showTeamButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 Manager manager = (Manager) managerComboBox.getSelectedItem();
 
-                StringBuilder members = new StringBuilder();
-                ItemIterator<Employee> iterator = manager.getIterator();
-                while (iterator.hasNext()) {
-                    Employee member = iterator.next();
-                    if (members.length() > 0) {
+                if (manager == null) {
+                    outputArea.append("Select a manager first\n");
+                    return;
+                }
 
-
-                            members.append(", ");
-                        }
-                        members.append(member.getName());
-                    }
-                    String team = members.length() == 0 ? "(empty)" : members.toString();
-
-                    outputArea.append("Team of " + manager.getName() + ": " + team + "\n");
-                    outputArea.append("Total salary for " + manager.getName() + " and the team: $"
-                            + manager.getTotalSalary() + "\n");
-
+                outputArea.append("Team of " + manager.getName() + " (#" + manager.getId() + "):\n");
+                String tree = buildTeamTree(manager, "   ");
+                outputArea.append(tree.isEmpty() ? "   (empty)\n" : tree);
+                outputArea.append("Total salary for " + manager.getName() + " and the team: $"
+                        + manager.getTotalSalary() + "\n");
             }
         });
 
@@ -343,14 +394,8 @@ public class SchoolManagementSystemGUI {
         paySalaryButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-//                Teacher teacher = (Teacher) teacherComboBox.getSelectedItem();
-//                if (teacher != null) {
-//                    teacher.receiveSalary(teacher.getSalary());
-//                    outputArea.append("Paid salary to: " + teacher.getName() + ". Total salary earned: $" + teacher.getSalary() + "\n");
-//                    outputArea.append("Total money spent by school: $" + school.getTotalMoneySpent() + "\n");
-//                    outputArea.append("Remaining money in school: $" + (school.getTotalMoneyEarned() - school.getTotalMoneySpent()) + "\n");
-                // ★ تعديل: كان Teacher، الحين Employee عشان يقبل معلم أو مدير أو معلم ملفوف بـ Decorator
-                Employee employee = (Employee) teacherComboBox.getSelectedItem();
+                // ★ تعديل: يقرأ من قائمة الدفع (payEmployeeComboBox) بدل القائمة المشتركة القديمة
+                Employee employee = (Employee) payEmployeeComboBox.getSelectedItem();
 
                 if (employee != null) {
                     try {
@@ -379,6 +424,58 @@ public class SchoolManagementSystemGUI {
                 }
             }
         });
+    }
+
+    // ★ جديد: يبني شجرة الفريق بالـ Iterator حقك — كل مدير ينزل تحته فريقه بمسافة أكثر
+    // مثال: 0 مدير على 1 و 2، و 2 مدير على 3 و 4 يطلع:
+    // - #1 ...
+    // - #2 ... (Manager, manages 2)
+    //     - #3 ...
+    //     - #4 ...
+    private String buildTeamTree(Manager manager, String indent) {
+        StringBuilder result = new StringBuilder();
+        ItemIterator<Employee> iterator = manager.getIterator();
+        while (iterator.hasNext()) {
+            Employee member = iterator.next();
+            result.append(indent).append("- #").append(member.getId())
+                    .append(" ").append(member.getName());
+            if (member instanceof Manager) {
+                Manager subManager = (Manager) member;
+                result.append(" (Manager, manages ").append(countMembers(subManager)).append(")\n");
+                // نفس الدالة تنادي نفسها على المدير اللي تحته (فكرة الـ Composite)
+                result.append(buildTeamTree(subManager, indent + "    "));
+            } else {
+                result.append(" (").append(member.getRole()).append(")\n");
+            }
+        }
+        return result.toString();
+    }
+
+    // كم عضو مباشر عند المدير (نعدّ بالـ Iterator)
+    private int countMembers(Manager manager) {
+        int count = 0;
+        ItemIterator<Employee> iterator = manager.getIterator();
+        while (iterator.hasNext()) {
+            iterator.next();
+            count++;
+        }
+        return count;
+    }
+
+    // ★ جديد: يعرض الموظف في القوائم بشكل واضح: #الرقم الاسم (الدور) بدل الـ toString الطويل
+    private static ListCellRenderer<Object> employeeRenderer() {
+        return new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                                                          boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                if (value instanceof Employee) {
+                    Employee emp = (Employee) value;
+                    setText("#" + emp.getId() + " " + emp.getName() + " (" + emp.getRole() + ")");
+                }
+                return this;
+            }
+        };
     }
 
     private final StudentCreator studentCreator =

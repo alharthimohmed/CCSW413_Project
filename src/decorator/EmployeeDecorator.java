@@ -2,12 +2,10 @@ package decorator;
 
 import model.Employee;
 
-// الأب لكل الـ Decorators
-// يلف موظف ويمرر له كل الدوال، والطبقات الفرعية تعدل بس اللي تحتاجه
+// الأب لكل Decorators
 public abstract class EmployeeDecorator implements Employee {
 
-    protected final Employee employee;   // الموظف الملفوف داخل الطبقة
-
+    protected final Employee employee;
     protected EmployeeDecorator(Employee employee) {
         this.employee = employee;
     }
@@ -32,13 +30,11 @@ public abstract class EmployeeDecorator implements Employee {
         return employee.getExperienceYears();
     }
 
-    // مهم: لازم يمرر الدور، وإلا لو لفيت طبقة فوق RoleDecorator يضيع الدور
     @Override
     public String getRole() {
         return employee.getRole();
     }
 
-    // الـ Decorator يلف معلم (ورقة)، فمجموعه هو راتبه النهائي
     @Override
     public int getTotalSalary() {
         return getSalary();
@@ -49,8 +45,7 @@ public abstract class EmployeeDecorator implements Employee {
         employee.receiveSalary(amount);
     }
 
-    // مهم: المعلم الأصلي يعرف راتبه الأساسي بس،
-    // فهنا نحسب الراتب النهائي (مع كل البدلات) ونعطيه للمعلم يسجله في FinanceManager
+
     @Override
     public void paySalary() {
         employee.receiveSalary(getSalary());

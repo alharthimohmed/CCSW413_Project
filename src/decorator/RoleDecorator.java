@@ -2,8 +2,6 @@ package decorator;
 
 import model.Employee;
 
-// طبقة الدور: تستقبل الدور كنص (مثل "Head of Math Department")
-// وتظهره مع الموظف، وما تغير الراتب ولا الخبرة
 public class RoleDecorator extends EmployeeDecorator {
 
     private final String role;

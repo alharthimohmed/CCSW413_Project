@@ -7,8 +7,7 @@ import java.util.List;
 
 public class FinanceManager {
 
-    private static final FinanceManager instance =
-            new FinanceManager(); // ارجع عدل خلها لييزي
+    private static  FinanceManager instance ; // ارجع عدل خلها لييزي
 
     private int totalMoneyEarned = 0;
     private int totalMoneySpent = 0;
@@ -20,10 +19,12 @@ public class FinanceManager {
     private FinanceManager() {
     }
 
-    public static FinanceManager getInstance() {
+    public static synchronized FinanceManager getInstance() {
+        if (instance == null) {
+            instance = new FinanceManager();
+        }
         return instance;
-    }// عدل !!!!!!!!!!!!!!!!! الى ليزيي
-
+    }
 
 
 
