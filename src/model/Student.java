@@ -1,3 +1,7 @@
+package model;
+
+import singlton.FinanceManager;
+
 public class Student implements Person {
     private int id;
     private String name;

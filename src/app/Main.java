@@ -1,4 +1,10 @@
+package app;
 
+import decorator.EducationalAllowanceDecorator;
+import decorator.MasterDegreeDecorator;
+import decorator.RoleDecorator;
+import factory.TeacherCreator;
+import model.*;
 
 import java.util.ArrayList;
 import java.util.List;

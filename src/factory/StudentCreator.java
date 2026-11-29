@@ -1,4 +1,6 @@
+package factory;
 
+import model.Student;
 
 public class StudentCreator extends PersonCreator {
     @Override

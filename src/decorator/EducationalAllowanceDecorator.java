@@ -1,3 +1,7 @@
+package decorator;
+
+import model.Employee;
+
 // طبقة البدل التربوي: تزيد الراتب فقط (ما تغير الخبرة)
 public class EducationalAllowanceDecorator extends EmployeeDecorator {
 

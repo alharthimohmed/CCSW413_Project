@@ -1,3 +1,19 @@
+package gui;
+
+import decorator.EducationalAllowanceDecorator;
+import decorator.MasterDegreeDecorator;
+import decorator.RoleDecorator;
+import factory.ManagerCreator;
+import factory.StudentCreator;
+import factory.TeacherCreator;
+import iterator.ItemIterator;
+import model.Employee;
+import model.Manager;
+import model.School;
+import model.Student;
+import observer.NegativeBalanceAlert;
+import singlton.FinanceManager;
+
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -11,15 +27,15 @@ import java.util.List;
 public class SchoolManagementSystemGUI {
     private final FinanceManager finance =
             FinanceManager.getInstance();
-    private School school;  // School object to manage teachers and students
-    private JTextArea outputArea;  // Text area for displaying output messages
-    private JComboBox<Student> studentComboBox;  // Combo box for selecting students
-    private JComboBox<Employee> teacherComboBox;  // ★ تعديل: كان JComboBox<Teacher> — الحين يقبل معلم أو مدير أو معلم ملفوف بـ Decorator
-    private JComboBox<Manager> managerComboBox;  // ★ جديد: قائمة المدراء (عشان نختار مدير ونضيف له فريق)
+    private School school;
+    private JTextArea outputArea;
+    private JComboBox<Student> studentComboBox;
+    private JComboBox<Employee> teacherComboBox;
+    private JComboBox<Manager> managerComboBox;
 
     public SchoolManagementSystemGUI() {
         // Initialize lists of teachers and students
-        List<Employee> teacherList = new ArrayList<>();   // ★ تعديل: كان List<Teacher>
+        List<Employee> teacherList = new ArrayList<>();
         List<Student> studentList = new ArrayList<>();
         school = new School(teacherList, studentList);
         initUI();  // Initialize the user interface
@@ -28,7 +44,7 @@ public class SchoolManagementSystemGUI {
     private void initUI() {
         // Create the main frame
         JFrame frame = new JFrame("School Management System");
-        frame.setSize(600, 560);   // ★ تعديل: كبّرنا النافذة عشان الصفوف الجديدة (كانت 600, 500)
+        frame.setSize(600, 560);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         // Create the main panel and set layout
@@ -84,7 +100,6 @@ public class SchoolManagementSystemGUI {
         addTeacherButton.setBounds(330, 40, 150, 25);
         panel.add(addTeacherButton);
 
-        // ★ جديد: خيارات المعلم (Decorator) — ماجستير، بدل تربوي، ودور كنص
         JCheckBox masterCheckBox = new JCheckBox("Master's degree");
         masterCheckBox.setBounds(10, 70, 130, 25);
         panel.add(masterCheckBox);
@@ -101,7 +116,6 @@ public class SchoolManagementSystemGUI {
         roleField.setBounds(330, 70, 150, 25);
         panel.add(roleField);
 
-        // ★ جديد: صف إضافة مدير (Composite)
         JLabel managerLabel = new JLabel("Add Manager:");
         managerLabel.setBounds(10, 100, 90, 25);
         panel.add(managerLabel);
@@ -120,32 +134,51 @@ public class SchoolManagementSystemGUI {
 
         // Add select student label
         JLabel selectStudentLabel = new JLabel("Select Student:");
-        selectStudentLabel.setBounds(10, 130, 100, 25);   // ★ تعديل: نزلنا الصف (كان y=70)
+        selectStudentLabel.setBounds(10, 130, 100, 25);
         panel.add(selectStudentLabel);
 
         // Add student combo box
         studentComboBox = new JComboBox<>();
-        studentComboBox.setBounds(120, 130, 160, 25);   // ★ تعديل: نزلنا الصف (كان y=70)
+        studentComboBox.setBounds(120, 130, 160, 25);
         panel.add(studentComboBox);
 
         // Add pay fees button
         JButton payFeesButton = new JButton("Pay Fees");
-        payFeesButton.setBounds(290, 130, 100, 25);   // ★ تعديل: نزلنا الصف (كان y=70)
+        payFeesButton.setBounds(290, 130, 100, 25);
         panel.add(payFeesButton);
 
+
+
+
+
+        JLabel balanceLabel = new JLabel("Balance: $" + FinanceManager.getInstance().getBalance());
+        balanceLabel.setBounds(400, 130, 180, 25);
+        panel.add(balanceLabel);
+
+        FinanceManager.getInstance().attach((earned, spent, balance) -> {
+            balanceLabel.setText("Balance: $" + balance);
+            balanceLabel.setForeground(balance < 0 ? java.awt.Color.RED : java.awt.Color.BLACK);
+        });
+        FinanceManager.getInstance().attach(
+                new NegativeBalanceAlert(message ->
+                        JOptionPane.showMessageDialog(panel, message, "Low Balance", JOptionPane.WARNING_MESSAGE)));
+
+
+
+
         // Add select teacher label
-        JLabel selectTeacherLabel = new JLabel("Select Employee:");   // ★ تعديل: كان "Select Teacher:" لأن القائمة صارت تشمل المدراء
-        selectTeacherLabel.setBounds(10, 160, 110, 25);   // ★ تعديل: نزلنا الصف وكبّرنا العرض (كان 10, 100, 100, 25)
+        JLabel selectTeacherLabel = new JLabel("Select Employee:");
+        selectTeacherLabel.setBounds(10, 160, 110, 25);
         panel.add(selectTeacherLabel);
 
         // Add teacher combo box
         teacherComboBox = new JComboBox<>();
-        teacherComboBox.setBounds(120, 160, 160, 25);   // ★ تعديل: نزلنا الصف (كان y=100)
+        teacherComboBox.setBounds(120, 160, 160, 25);
         panel.add(teacherComboBox);
 
         // Add pay salary button
         JButton paySalaryButton = new JButton("Pay Salary");
-        paySalaryButton.setBounds(290, 160, 100, 25);   // ★ تعديل: نزلنا الصف (كان y=100)
+        paySalaryButton.setBounds(290, 160, 100, 25);
         panel.add(paySalaryButton);
 
         // ★ جديد: صف المدير والفريق (Composite)
@@ -165,24 +198,21 @@ public class SchoolManagementSystemGUI {
         teamTotalButton.setBounds(420, 190, 120, 25);
         panel.add(teamTotalButton);
 
-        // Add output area with scroll pane
         outputArea = new JTextArea();
-        outputArea.setEditable(false);  // Make the text area non-editable
+        outputArea.setEditable(false);
 
         JScrollPane scrollPane = new JScrollPane(outputArea);
-        scrollPane.setBounds(10, 230, 560, 250);   // ★ تعديل: نزلنا منطقة الطباعة (كانت 10, 140, 560, 300)
+        scrollPane.setBounds(10, 230, 560, 250);
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         panel.add(scrollPane);
 
-        // Add action listener for adding students
         addStudentButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 String name = studentNameField.getText();
                 int grade = Integer.parseInt(studentGradeField.getText());
                 int id = school.getStudents().size() + 1;
-//                Student student = new Student(id, name, grade);
                 Student student =
                         studentCreator.creatPerson(id, name, grade);
                 school.addStudent(student);
@@ -191,19 +221,15 @@ public class SchoolManagementSystemGUI {
             }
         });
 
-        // Add action listener for adding teachers
         addTeacherButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 String name = teacherNameField.getText();
                 int salary = Integer.parseInt(teacherSalaryField.getText());
-                int id = school.getEmployees().size() + 1;   // ★ تعديل: كان getTeachers()
-//                Teacher teacher = new Teacher(id, name, salary);
+                int id = school.getEmployees().size() + 1;
 
-                // ★ تعديل: الـ Factory ينشئ المعلم الأساسي (المتغير صار Employee بدل Teacher)
                 Employee employee = teacherCreator.creatPerson(id, name, salary);
 
-                // ★ جديد: الـ Decorator — نلف المعلم بطبقات حسب اللي اختاره المستخدم
                 if (masterCheckBox.isSelected()) {
                     employee = new MasterDegreeDecorator(employee);
                 }
@@ -215,9 +241,9 @@ public class SchoolManagementSystemGUI {
                     employee = new RoleDecorator(employee, role);
                 }
 
-                school.addEmployee(employee);            // ★ تعديل: كان school.addTeacher(teacher)
+                school.addEmployee(employee);
                 teacherComboBox.addItem(employee);
-                // ★ تعديل: الرسالة الحين تعرض الراتب النهائي والخبرة والدور بعد الـ Decorators
+
                 outputArea.append("Added teacher: " + name
                         + " (Salary: " + employee.getSalary()
                         + ", Experience: " + employee.getExperienceYears()
@@ -233,15 +259,14 @@ public class SchoolManagementSystemGUI {
                 int salary = Integer.parseInt(managerSalaryField.getText());
                 int id = school.getEmployees().size() + 1;
 
-                Manager manager = managerCreator.creatPerson(id, name, salary);   // من الـ Factory
+                Manager manager = managerCreator.creatPerson(id, name, salary);
                 school.addEmployee(manager);
-                teacherComboBox.addItem(manager);   // عشان نقدر ندفع له راتبه (ويندفع معاه فريقه)
-                managerComboBox.addItem(manager);   // عشان نقدر نضيف له فريق
+                teacherComboBox.addItem(manager);
+                managerComboBox.addItem(manager);
                 outputArea.append("Added manager: " + name + " (Salary: " + salary + ")\n");
             }
         });
 
-        // ★ جديد: زر إضافة الموظف المختار لفريق المدير المختار (Composite)
         addToTeamButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -254,7 +279,7 @@ public class SchoolManagementSystemGUI {
                 }
 
                 try {
-                    manager.add(employee);   // Composite: المدير يضيف الموظف لفريقه
+                    manager.add(employee);
                     outputArea.append(employee.getName() + " added to " + manager.getName() + "'s team\n");
                 } catch (IllegalArgumentException ex) {
                     outputArea.append(ex.getMessage() + "\n");
@@ -262,16 +287,18 @@ public class SchoolManagementSystemGUI {
             }
         });
 
-        // ★ جديد: زر عرض الفريق ومجموع الرواتب (Composite)
         teamTotalButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 Manager manager = (Manager) managerComboBox.getSelectedItem();
 
-                if (manager != null) {
-                    StringBuilder members = new StringBuilder();
-                    for (Employee member : manager.getTeam()) {
-                        if (members.length() > 0) {
+                StringBuilder members = new StringBuilder();
+                ItemIterator<Employee> iterator = manager.getIterator();
+                while (iterator.hasNext()) {
+                    Employee member = iterator.next();
+                    if (members.length() > 0) {
+
+
                             members.append(", ");
                         }
                         members.append(member.getName());
@@ -281,7 +308,7 @@ public class SchoolManagementSystemGUI {
                     outputArea.append("Team of " + manager.getName() + ": " + team + "\n");
                     outputArea.append("Total salary for " + manager.getName() + " and the team: $"
                             + manager.getTotalSalary() + "\n");
-                }
+
             }
         });
 
@@ -327,8 +354,7 @@ public class SchoolManagementSystemGUI {
 
                 if (employee != null) {
                     try {
-                        // ★ تعديل: كان teacher.receiveSalary(teacher.getSalary())
-                        // paySalary(): المعلم يدفع لنفسه، والمعلم الملفوف يدفع راتبه مع البدلات، والمدير يدفع لنفسه ولكل فريقه
+
                         employee.paySalary();
 
                         outputArea.append(
@@ -361,7 +387,6 @@ public class SchoolManagementSystemGUI {
     private final TeacherCreator teacherCreator =
             new TeacherCreator();
 
-    // ★ جديد: Factory Method للمدير (نفس فكرة studentCreator و teacherCreator)
     private final ManagerCreator managerCreator =
             new ManagerCreator();
 

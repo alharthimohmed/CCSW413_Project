@@ -1,3 +1,7 @@
+package factory;
+
+import model.Manager;
+
 // نفس فكرة StudentCreator و TeacherCreator: الـ Factory Method للمدير
 public class ManagerCreator extends PersonCreator {
     @Override

@@ -1,9 +1,11 @@
+package gui;
+
 import java.util.ArrayList;
 import java.util.List;
 
 
 
-public class SchoolGroup implements SchoolComponent{
+public class SchoolGroup implements SchoolComponent {
     private final String name;
     private final List<SchoolComponent> children;
 

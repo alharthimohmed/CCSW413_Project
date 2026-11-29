@@ -1,3 +1,6 @@
+package model;
+
+import singlton.FinanceManager;
 
 /**
  * This class represents a teacher in the school system.

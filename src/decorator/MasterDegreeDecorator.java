@@ -1,3 +1,7 @@
+package decorator;
+
+import model.Employee;
+
 // طبقة الماجستير: تزيد الراتب وتزيد سنوات الخبرة
 public class MasterDegreeDecorator extends EmployeeDecorator {
 

@@ -1,9 +1,12 @@
+package model;
+
+import singlton.FinanceManager;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class School {
 
-    // القائمة الحين تحمل Employee: معلم، مدير، أو معلم ملفوف بـ Decorator
     private List<Employee> employees;
     private List<Student> students;
 

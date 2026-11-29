@@ -1,15 +1,22 @@
+package model;
+
+import iterator.ItemContainer;
+import iterator.ItemIterator;
+import iterator.TeamIterator;
+import singlton.FinanceManager;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Collections;
-// المدير هو الـ Composite: موظف عادي لكن يحمل قائمة موظفين تحته
-// الفريق ممكن يكون معلمين أو معلمين ملفوفين بـ Decorator أو حتى مدراء ثانيين
-public class Manager implements Employee {
+
+
+public class Manager implements Employee, ItemContainer<Employee> {
     private int id;
     private String name;
     private int salary;
     private int salaryEarned;
     private int experienceYears;
-    private List<Employee> team = new ArrayList<>();   // فريق المدير
+    private List<Employee> team = new ArrayList<>();
 
     public Manager(int id, String name, int salary, int experienceYears) {
         this.id = id;
@@ -19,8 +26,7 @@ public class Manager implements Employee {
         this.experienceYears = experienceYears;
     }
 
-    // إضافة وحذف موظف من الفريق (موجودة في المدير فقط لأن المعلم ما يحتاجها)
-    // إضافة وحذف موظف من الفريق (موجودة في المدير فقط لأن المعلم ما يحتاجها)
+
     public void add(Employee employee) {
         if (employee == this) {
             throw new IllegalArgumentException("A manager can't be in his own team");
@@ -28,14 +34,12 @@ public class Manager implements Employee {
         if (team.contains(employee)) {
             throw new IllegalArgumentException(employee.getName() + " is already in this team");
         }
-        // نمنع الدوران: ما نضيف مدير لو هذا المدير نفسه داخل فريقه (مباشرة أو بشكل غير مباشر)
         if (employee instanceof Manager && ((Manager) employee).contains(this)) {
             throw new IllegalArgumentException("Can't add " + employee.getName() + ": it would create a loop");
         }
         team.add(employee);
     }
 
-    // true لو الموظف داخل الفريق، أو داخل فريق أي مدير تحته
     public boolean contains(Employee employee) {
         for (Employee member : team) {
             if (member == employee) {
@@ -48,7 +52,6 @@ public class Manager implements Employee {
         return false;
     }
 
-    // نسخة للقراءة فقط من الفريق (عشان الـ GUI يعرض الأسماء)
     public List<Employee> getTeam() {
         return Collections.unmodifiableList(team);
     }
@@ -82,8 +85,7 @@ public class Manager implements Employee {
         return "Manager";
     }
 
-    // راتبه + مجموع كل فريقه
-    // لو في مدير داخل الفريق ينادي نفس الدالة عنده، وهذي فكرة الـ Composite
+
     @Override
     public int getTotalSalary() {
         int total = salary;
@@ -93,7 +95,6 @@ public class Manager implements Employee {
         return total;
     }
 
-    // نفس منطق المعلم: يسجل المبلغ في FinanceManager
     @Override
     public void receiveSalary(int amount) {
         if (amount <= 0) {
@@ -104,7 +105,6 @@ public class Manager implements Employee {
         salaryEarned += amount;
     }
 
-    // يدفع لنفسه، وبعدها كل واحد في فريقه يدفع لنفسه
     @Override
     public void paySalary() {
         receiveSalary(getSalary());
@@ -117,4 +117,19 @@ public class Manager implements Employee {
     public String toString() {
         return "Manager's name: " + name + ", Total salary earned so far: $" + salaryEarned;
     }
+
+
+    @Override
+    public ItemIterator<Employee> getIterator() {
+        return new TeamIterator(this);
+    }
+
+
+
+
+
+
+
+
+
 }

@@ -1,19 +1,44 @@
+package singlton;
+
+import observer.FinanceObserver;
+import java.util.ArrayList;
+import java.util.List;
 
 
 public class FinanceManager {
 
     private static final FinanceManager instance =
-            new FinanceManager();
+            new FinanceManager(); // ارجع عدل خلها لييزي
 
     private int totalMoneyEarned = 0;
     private int totalMoneySpent = 0;
+
+    private final List<FinanceObserver> observers = new ArrayList<>();
+
+
 
     private FinanceManager() {
     }
 
     public static FinanceManager getInstance() {
         return instance;
+    }// عدل !!!!!!!!!!!!!!!!! الى ليزيي
+
+
+
+
+
+    public void attach(FinanceObserver observer){
+        observers.add(observer);
     }
+
+
+    private void notifyObservers(){
+        for (FinanceObserver observer: observers){
+            observer.onFinanceChanged(totalMoneyEarned,totalMoneySpent,getBalance());
+        }
+    }
+
 
     public void recordFees(int amount) {
         if (amount <= 0) {
@@ -21,6 +46,7 @@ public class FinanceManager {
         }
 
         totalMoneyEarned += amount;
+        notifyObservers();
     }
 
     public void recordSalary(int amount) {
@@ -29,6 +55,7 @@ public class FinanceManager {
         }
 
         totalMoneySpent += amount;
+        notifyObservers();
     }
 
     public int getTotalMoneyEarned() {

@@ -1,3 +1,7 @@
+package gui;
+
+import model.Student;
+
 public class StudentNode implements SchoolComponent {
 
     private final Student student;

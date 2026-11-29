@@ -1,3 +1,5 @@
+package model;
+
 public interface Person {
 
     int getId();

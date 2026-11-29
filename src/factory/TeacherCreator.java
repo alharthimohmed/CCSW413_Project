@@ -1,3 +1,6 @@
+package factory;
+
+import model.Teacher;
 
 public class TeacherCreator extends PersonCreator {
     @Override

@@ -1,3 +1,7 @@
+package decorator;
+
+import model.Employee;
+
 // الأب لكل الـ Decorators
 // يلف موظف ويمرر له كل الدوال، والطبقات الفرعية تعدل بس اللي تحتاجه
 public abstract class EmployeeDecorator implements Employee {
